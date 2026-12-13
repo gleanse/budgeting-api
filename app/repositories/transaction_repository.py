@@ -61,6 +61,17 @@ class TransactionRepository:
         )
         return self.session.exec(statement).first() or Decimal(0)
 
+    def get_by_id_and_user_with_category_and_account(
+        self, transaction_id: int, user_id: int
+    ) -> tuple[Transaction, str | None, str | None] | None:
+        statement = (
+            select(Transaction, Category.name, Account.name)
+            .outerjoin(Category, col(Transaction.category_id) == Category.id)
+            .outerjoin(Account, col(Transaction.account_id) == Account.id)
+            .where(Transaction.id == transaction_id, Transaction.user_id == user_id)
+        )
+        return self.session.exec(statement).first()
+
     def _signed_amount(self):
         return case(
             (Transaction.type == TransactionType.income, Transaction.amount),
