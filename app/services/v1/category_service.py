@@ -1,15 +1,14 @@
 from sqlmodel import Session
+
 from app.models import Category
 from app.repositories.category_repository import CategoryRepository
-from app.repositories.income_repository import IncomeRepository
-from app.repositories.expense_repository import ExpenseRepository
+from app.repositories.transaction_repository import TransactionRepository
 
 
 class CategoryService:
     def __init__(self, session: Session):
         self.category_repo = CategoryRepository(session)
-        self.income_repo = IncomeRepository(session)
-        self.expense_repo = ExpenseRepository(session)
+        self.transaction_repo = TransactionRepository(session)
 
     def list_by_user(self, user_id: int) -> list[Category]:
         return self.category_repo.get_all_by_user(user_id)
@@ -43,9 +42,7 @@ class CategoryService:
             raise ValueError("Category not found")
 
         if type is not None and type != category.type:
-            if self.income_repo.exists_by_category(
-                category_id
-            ) or self.expense_repo.exists_by_category(category_id):
+            if self.transaction_repo.exists_by_category(category_id):
                 raise ValueError(
                     "Cannot change category type as it is already used by existing transactions"
                 )
@@ -68,9 +65,7 @@ class CategoryService:
         if category is None:
             raise ValueError("Category not found")
 
-        if self.income_repo.exists_by_category(
-            category_id
-        ) or self.expense_repo.exists_by_category(category_id):
+        if self.transaction_repo.exists_by_category(category_id):
             raise ValueError("Cannot delete category that is in use")
 
         self.category_repo.delete(category)

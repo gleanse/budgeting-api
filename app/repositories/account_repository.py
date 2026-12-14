@@ -1,6 +1,8 @@
-from sqlmodel import Session, select, func
 from decimal import Decimal
-from app.models import Account, Income, Expense
+
+from sqlmodel import Session, case, col, func, select
+
+from app.models import Account, Transaction, TransactionType
 
 
 class AccountRepository:
@@ -18,33 +20,26 @@ class AccountRepository:
         self, user_id: int
     ) -> list[tuple[Account, Decimal]]:
         """list of all accounts with their total balance"""
-        income_subq = (
-            select(
-                Income.account_id,
-                func.coalesce(func.sum(Income.amount), 0).label("total_income"),
-            )
-            .group_by(Income.account_id)
-            .subquery()
+        signed_amount = case(
+            (Transaction.type == TransactionType.income, Transaction.amount),
+            else_=-Transaction.amount,
         )
-        expense_subq = (
+        net_subq = (
             select(
-                Expense.account_id,
-                func.coalesce(func.sum(Expense.amount), 0).label("total_expense"),
+                Transaction.account_id,
+                func.coalesce(func.sum(signed_amount), 0).label("net_total"),
             )
-            .group_by(Expense.account_id)
+            .group_by(col(Transaction.account_id))
             .subquery()
         )
         statement = (
             select(
                 Account,
                 (
-                    Account.initial_balance
-                    + func.coalesce(income_subq.c.total_income, 0)
-                    - func.coalesce(expense_subq.c.total_expense, 0)
+                    Account.initial_balance + func.coalesce(net_subq.c.net_total, 0)
                 ).label("total_balance"),
             )
-            .outerjoin(income_subq, income_subq.c.account_id == Account.id)
-            .outerjoin(expense_subq, expense_subq.c.account_id == Account.id)
+            .outerjoin(net_subq, net_subq.c.account_id == Account.id)
             .where(Account.user_id == user_id)
         )
         return self.session.exec(statement).all()
@@ -61,7 +56,7 @@ class AccountRepository:
         )
         result = self.session.exec(statement).first()
 
-        return result or Decimal("0")
+        return result or Decimal(0)
 
     def save(self, account: Account) -> Account:
         """insert or update account"""
