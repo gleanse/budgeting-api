@@ -1,4 +1,5 @@
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
+
 from app.models import Category
 
 
@@ -20,11 +21,15 @@ class CategoryRepository:
 
         return self.session.exec(statement).first()
 
-    def exists_by_name_and_user(self, name, user_id) -> bool:
+    def exists_by_name_and_user(
+        self, name, user_id, exclude_id: int | None = None
+    ) -> bool:
         """Check if category name already exists for user"""
         statement = select(Category).where(
             Category.name == name, Category.user_id == user_id
         )
+        if exclude_id is not None:
+            statement = statement.where(col(Category.id) != exclude_id)
         return self.session.exec(statement).first() is not None
 
     def save(self, category: Category) -> Category:
