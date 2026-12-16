@@ -1,17 +1,21 @@
-from pydantic import BaseModel, Field
 from datetime import datetime
 from decimal import Decimal
 
+from pydantic import BaseModel, Field
 
-class IncomeCreateRequest(BaseModel):
+from app.models import TransactionType
+
+
+class TransactionCreateRequest(BaseModel):
+    type: TransactionType
     amount: Decimal = Field(gt=0)
-    category_id: int | None = None
+    category_id: int
     account_id: int
     description: str | None = None
     date_time: datetime | None = None
 
 
-class IncomeUpdateRequest(BaseModel):
+class TransactionUpdateRequest(BaseModel):
     amount: Decimal | None = Field(default=None, gt=0)
     category_id: int | None = None
     account_id: int | None = None
@@ -19,16 +23,18 @@ class IncomeUpdateRequest(BaseModel):
     date_time: datetime | None = None
 
 
-class IncomeListResponse(BaseModel):
+class TransactionListResponse(BaseModel):
     id: int
+    type: TransactionType
     amount: Decimal
     category_name: str
     account_name: str
     date_time: datetime
 
 
-class IncomeDetailResponse(BaseModel):
+class TransactionDetailResponse(BaseModel):
     id: int
+    type: TransactionType
     amount: Decimal
     category_id: int | None
     category_name: str
@@ -38,6 +44,6 @@ class IncomeDetailResponse(BaseModel):
     date_time: datetime
 
 
-class IncomeCreateResponse(BaseModel):
-    message: str = "Income created successfully"
-    created_item: IncomeDetailResponse
+class TransactionCreateResponse(BaseModel):
+    message: str = "Transaction created successfully"
+    created_item: TransactionDetailResponse

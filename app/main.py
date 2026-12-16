@@ -1,11 +1,14 @@
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app.core.exceptions import AppError, BadRequestError, NotFoundError
 from app.routers.v1 import (
+    account_router,
     auth_router,
     category_router,
-    account_router,
-    expense_router,
-    income_router,
+    transaction_router,
 )
 
 
@@ -24,10 +27,21 @@ app = FastAPI(
 )
 
 app.include_router(auth_router.router, prefix="/api/v1")
-app.include_router(income_router.router, prefix="/api/v1")
-app.include_router(expense_router.router, prefix="/api/v1")
+app.include_router(transaction_router.router, prefix="/api/v1")
 app.include_router(category_router.router, prefix="/api/v1")
 app.include_router(account_router.router, prefix="/api/v1")
+
+
+STATUS_CODE_BY_ERROR: dict[type[AppError], int] = {
+    NotFoundError: 404,
+    BadRequestError: 400,
+}
+
+
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+    status_code = STATUS_CODE_BY_ERROR.get(type(exc), 500)
+    return JSONResponse(status_code=status_code, content={"detail": exc.message})
 
 
 @app.get("/")
