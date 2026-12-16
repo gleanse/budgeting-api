@@ -1,9 +1,10 @@
 import pytest
+from decouple import config
 from fastapi.testclient import TestClient
 from sqlmodel import Session, create_engine
-from decouple import config
-from app.main import app
+
 from app.database import get_session
+from app.main import app
 
 TEST_DATABASE_URL = config("TEST_DATABASE_URL")
 TEST_USERNAME = "testuser"
@@ -58,3 +59,31 @@ def headers(token):
 def created_category(client, headers):
     response = client.post("/api/v1/categories/", json=TEST_CATEGORY, headers=headers)
     return response.json()["created_item"]
+
+
+@pytest.fixture()
+def created_expense_category(client, headers):
+    response = client.post(
+        "/api/v1/categories/", json=TEST_CATEGORY_EXPENSE, headers=headers
+    )
+    return response.json()["created_item"]
+
+
+# every new user gets a default "Cash" account on registration
+@pytest.fixture()
+def account(client, headers):
+    response = client.get("/api/v1/accounts/", headers=headers)
+    return response.json()[0]
+
+
+@pytest.fixture()
+def other_headers(client):
+    client.post(
+        "/api/v1/auth/register",
+        json={"username": "otheruser", "password": TEST_PASSWORD},
+    )
+    response = client.post(
+        "/api/v1/auth/login",
+        data={"username": "otheruser", "password": TEST_PASSWORD},
+    )
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
