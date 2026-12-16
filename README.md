@@ -34,7 +34,7 @@ JWT auth, versioned endpoints, and database migrations.
 
 - JWT authentication with bcrypt password hashing
 - Accounts with computed balances
-- Income and expense tracking
+- Income and expense transactions, filterable by type
 - User-defined categories
 - Alembic migrations
 - Versioned endpoints under `/api/v1`
@@ -48,9 +48,10 @@ All routes are prefixed with `/api/v1` and, except auth, require a bearer token.
 | -------- | ------ |
 | `/auth` | `POST /register` `POST /login` `POST /logout` |
 | `/accounts` | `GET /` `GET /{id}` `POST /` `PATCH /{id}` `DELETE /{id}` `GET /balance/overall` |
-| `/incomes` | `GET /` `GET /{id}` `POST /` `PATCH /{id}` `DELETE /{id}` |
-| `/expenses` | `GET /` `GET /{id}` `POST /` `PATCH /{id}` `DELETE /{id}` |
+| `/transactions` | `GET /` `GET /{id}` `POST /` `PATCH /{id}` `DELETE /{id}` |
 | `/categories` | `GET /` `GET /{id}` `POST /` `PATCH /{id}` `DELETE /{id}` |
+
+`GET /transactions` accepts an optional `type` query parameter (`income` or `expense`).
 
 Full request and response schemas are in the interactive docs at `/docs`.
 
@@ -126,7 +127,7 @@ The test database is created by `init.sql` on container init. Apply migrations t
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/budgeting_fastapi_db_test alembic upgrade head
 ```
 
-Then run the suite:
+Then set `TEST_DATABASE_URL` in your `.env` to that same test database (the tests read it) and run the suite:
 
 ```bash
 pytest
