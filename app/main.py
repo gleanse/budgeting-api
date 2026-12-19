@@ -3,7 +3,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.core.exceptions import AppError, BadRequestError, NotFoundError
+from app.core.exceptions import (
+    AppError,
+    BadRequestError,
+    ConflictError,
+    NotFoundError,
+)
 from app.routers.v1 import (
     account_router,
     auth_router,
@@ -35,6 +40,7 @@ app.include_router(account_router.router, prefix="/api/v1")
 STATUS_CODE_BY_ERROR: dict[type[AppError], int] = {
     NotFoundError: 404,
     BadRequestError: 400,
+    ConflictError: 409,
 }
 
 

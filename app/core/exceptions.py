@@ -12,3 +12,7 @@ class NotFoundError(AppError):
 
 class BadRequestError(AppError):
     """maps to http 400"""
+
+
+class ConflictError(AppError):
+    """maps to http 409"""
