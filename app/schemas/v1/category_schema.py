@@ -1,27 +1,23 @@
 from pydantic import BaseModel
-from enum import Enum
 
-
-class CategoryType(str, Enum):
-    income = "income"
-    expense = "expense"
+from app.models import TransactionType
 
 
 class CategoryCreateRequest(BaseModel):
     name: str
-    type: CategoryType
+    type: TransactionType
 
 
 class CategoryUpdateRequest(BaseModel):
     name: str | None = None
-    type: CategoryType | None = None
+    type: TransactionType | None = None
 
 
 class CategoryResponse(BaseModel):
     id: int
     user_id: int
     name: str
-    type: str
+    type: TransactionType
 
 
 class CategoryCreateResponse(BaseModel):
